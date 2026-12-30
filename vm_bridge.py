@@ -14,7 +14,9 @@ class BridgeError(Exception):
 
 def command(*args):
     # Pass arguments directly so image names and VM names aren't interpreted by a shell.
-    result = subprocess.run(["tart", *args], check=False, capture_output=True, text=True)
+    result = subprocess.run(
+        ["tart", *args], check=False, capture_output=True, text=True
+    )
     if result.returncode:
         detail = result.stderr.strip() or result.stdout.strip()
         raise BridgeError(f"tart {args[0]} failed: {detail or result.returncode}")
@@ -55,7 +57,9 @@ def get_ip(name):
     try:
         return str(ipaddress.IPv4Address(address))
     except ipaddress.AddressValueError as exc:
-        raise BridgeError(f"tart ip returned an invalid IPv4 address: {address!r}") from exc
+        raise BridgeError(
+            f"tart ip returned an invalid IPv4 address: {address!r}"
+        ) from exc
 
 
 def start_vm(name):
@@ -88,7 +92,9 @@ def configure_vm(name, info, cpus, memory, disk):
 
     if disk is not None:
         if not isinstance(current_disk, (int, float)):
-            raise BridgeError("Cannot determine stopped VM disk size; refusing to resize")
+            raise BridgeError(
+                "Cannot determine stopped VM disk size; refusing to resize"
+            )
         if disk < current_disk:
             raise BridgeError(
                 f"Cannot shrink {name}'s disk from {current_disk} GB to {disk} GB"
@@ -168,15 +174,21 @@ def create(name, image, cpus, memory, disk):
 
 def update(name, cpus, memory, disk):
     if find_vm(name) is None:
-        raise BridgeError(f"VM {name} does not exist; refresh Terraform state before retrying")
+        raise BridgeError(
+            f"VM {name} does not exist; refresh Terraform state before retrying"
+        )
     info = get_vm(name)
     current_disk = info.get("Disk")
-    if disk is not None and isinstance(current_disk, (int, float)) and disk < current_disk:
-        raise BridgeError(f"Cannot shrink {name}'s disk from {info['Disk']} GB to {disk} GB")
+    if (
+        disk is not None
+        and isinstance(current_disk, (int, float))
+        and disk < current_disk
+    ):
+        raise BridgeError(
+            f"Cannot shrink {name}'s disk from {info['Disk']} GB to {disk} GB"
+        )
     disk_matches = disk is None or current_disk == disk
-    config_matches = (
-        info["CPU"] == cpus and info["Memory"] == memory and disk_matches
-    )
+    config_matches = info["CPU"] == cpus and info["Memory"] == memory and disk_matches
     if info["Running"] and not config_matches:
         stop_vm(name)
         info = get_vm(name)

@@ -36,3 +36,9 @@ jobs:
 
       - name: Validate Terraform
         run: terraform validate -no-color
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Run ruff
+        run: ruff check . && ruff format --check .
