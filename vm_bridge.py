@@ -83,6 +83,9 @@ def start_vm(name):
         if vm and vm.get("Running") is True:
             return
         time.sleep(1)
+    # Don't leave a half-started process behind, or it could block cleanup.
+    process.kill()
+    process.wait()
     raise BridgeError(f"Timed out starting {name}; see {log_path}")
 
 
@@ -141,34 +144,35 @@ def stop_vm(name):
         command("stop", name)
 
 
+def remove_failed_vm(name):
+    # Best effort: report cleanup problems without hiding the original error.
+    try:
+        stop_vm(name)
+    except (BridgeError, OSError, ValueError) as exc:
+        print(f"Stopping {name} during cleanup failed: {exc}", file=sys.stderr)
+    try:
+        command("delete", name)
+    except (BridgeError, OSError) as exc:
+        print(
+            f"Cleanup of {name} failed: {exc}; inspect it manually",
+            file=sys.stderr,
+        )
+
+
 def create(name, image, cpus, memory, disk):
     if find_vm(name):
         raise BridgeError(f"VM {name} already exists; refusing to adopt or delete it")
     command("clone", image, name)
 
-    # Before startup, it's safe to remove the clone if configuration fails.
+    # This run created the clone, so it holds no user data. Remove it on any
+    # failure, so that the next apply can start cleanly.
     try:
         configure_vm(name, get_vm(name), cpus, memory, disk)
-    except (BridgeError, OSError, ValueError):
-        try:
-            command("delete", name)
-        except (BridgeError, OSError) as exc:
-            print(
-                f"Cleanup of {name} failed: {exc}; inspect it manually",
-                file=sys.stderr,
-            )
-        raise
-
-    # Once started, leave the VM for inspection instead of deleting guest data.
-    try:
         start_vm(name)
         info = get_vm(name)
         return state(name, info, get_ip(name))
     except (BridgeError, OSError, ValueError):
-        print(
-            f"VM {name} was kept after startup failure; inspect it before removing it",
-            file=sys.stderr,
-        )
+        remove_failed_vm(name)
         raise
 
 
