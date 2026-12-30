@@ -2,10 +2,10 @@ import argparse
 import ipaddress
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 
 class BridgeError(Exception):
@@ -14,7 +14,7 @@ class BridgeError(Exception):
 
 def command(*args):
     # Pass arguments directly so image names and VM names aren't interpreted by a shell.
-    result = subprocess.run(["tart", *args], capture_output=True, text=True)
+    result = subprocess.run(["tart", *args], check=False, capture_output=True, text=True)
     if result.returncode:
         detail = result.stderr.strip() or result.stdout.strip()
         raise BridgeError(f"tart {args[0]} failed: {detail or result.returncode}")
