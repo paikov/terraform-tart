@@ -1,10 +1,11 @@
 vm_groups = {
   dev = {
     count      = 2
-    image      = "ghcr.io/cirruslabs/ubuntu:latest"
+    image      = "ghcr.io/cirruslabs/ubuntu@sha256:aea9de7faa787bb6552026acd4d822b7b42105fef992406b540616f61b9168d9"
     cpus       = 4
     memory     = 8192
     domainname = "tart.test"
-    # disk = 100 # Optional minimum size in GB. Tart can't shrink a disk.
+    # Optional minimum disk size in GB. Please note that Tart can't shrink a disk.
+    # disk = 100
   }
 }
