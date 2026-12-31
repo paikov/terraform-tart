@@ -52,8 +52,8 @@ def get_vm(name):
     return data
 
 
-def get_ip(name):
-    address = command("ip", name, "--wait", "120")
+def get_ip(name, wait_seconds=120):
+    address = command("ip", name, "--wait", str(wait_seconds))
     try:
         return str(ipaddress.IPv4Address(address))
     except ipaddress.AddressValueError as exc:
