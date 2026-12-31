@@ -127,7 +127,7 @@ def read(name):
     ip = ""
     if info["Running"]:
         try:
-            ip = get_ip(name)
+            ip = get_ip(name, wait_seconds=0)
         except BridgeError as exc:
             if "no IP address found" not in str(exc):
                 raise
