@@ -54,6 +54,7 @@ echo "nameserver 127.0.0.1" | sudo tee /etc/resolver/tart.test
 terraform init
 terraform plan
 terraform apply
+```
 
 ### 4. Connect
 
