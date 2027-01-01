@@ -42,3 +42,19 @@ jobs:
 
       - name: Run ruff
         run: ruff check . && ruff format --check .
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: "pip"
+
+      - name: Run pytest
+        run: pytest -v
