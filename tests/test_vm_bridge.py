@@ -115,8 +115,16 @@ def test_creating_a_vm_starts_it():
 
     assert result["status"] == "Running"
     assert result["ip"] == "192.168.64.5"
-    assert ["set", "dev01", "--cpu", "4", "--memory", "8192",
-            "--disk-size", "60"] in commands_that_ran
+    assert [
+        "set",
+        "dev01",
+        "--cpu",
+        "4",
+        "--memory",
+        "8192",
+        "--disk-size",
+        "60",
+    ] in commands_that_ran
 
 
 def test_creating_never_touches_an_existing_vm():
